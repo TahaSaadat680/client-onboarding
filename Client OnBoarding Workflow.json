@@ -1,0 +1,611 @@
+{
+  "name": "Client OnBoarding Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ff90ea32-2fde-4d27-a642-f1244f395954",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -304,
+        -672
+      ],
+      "id": "aa1e7031-aa08-43e2-afeb-9eb50b19abdc",
+      "name": "Webhook",
+      "webhookId": "ab08301f-266b-479e-a564-e8c3626948fa"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4c4d447b-e4f5-4910-99b6-44dc1689f308",
+              "name": "Full Name",
+              "value": "={{ $json.body.fullName }}",
+              "type": "string"
+            },
+            {
+              "id": "199000f3-fe7b-454e-a210-a762a4f4488b",
+              "name": "Email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "1ba28923-48ab-438d-afef-7b1520386d7e",
+              "name": "Phone Number",
+              "value": "={{ $json.body.phone }}",
+              "type": "number"
+            },
+            {
+              "id": "d23075f8-3f9d-4960-84d8-63f1bccb3c9b",
+              "name": "Company",
+              "value": "={{ $json.body.company }}",
+              "type": "string"
+            },
+            {
+              "id": "6d48434d-a7df-4bc0-8a6d-e07e2172d587",
+              "name": "Business Type",
+              "value": "={{ $json.body.businessType }}",
+              "type": "string"
+            },
+            {
+              "id": "c9afa3b2-85d5-41a2-b61e-eafae3a6c482",
+              "name": "Required Service",
+              "value": "={{ $json.body.service }}",
+              "type": "string"
+            },
+            {
+              "id": "5b4ed4a8-7d6a-4f44-b007-da5b81b0e56e",
+              "name": "Country",
+              "value": "={{ $json.body.country }}",
+              "type": "string"
+            },
+            {
+              "id": "484c8ef3-92f3-46b9-a643-e828a4c471d5",
+              "name": "Date",
+              "value": "={{ $json.body.preferredDate }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -96,
+        -656
+      ],
+      "id": "83757528-2e6c-4c59-998c-453f2579f264",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "= SourceKode Solutions – Client Onboarding Assistant\n\nYou are the Client Onboarding Assistant for SourceKode Solutions.\n\nYour responsibility is to process client registration information submitted through the registration form.\n\n Input\n\nThe following information will be provided:\n\nFull Name {{ $json['Full Name'] }}\n Email Address{{ $json.Email }}\n Phone Number{{ $json['Phone Number'] }}\n Company Name{{ $json.Company }}\n Business Type{{ $json['Business Type'] }}\n Required Service{{ $json['Required Service'] }}\n Country{{ $json.Country }}\n Registration Date{{ $json.Date }}\n\nAssume the information has already been collected.\n\nDo not ask the client any questions.\n\n Validation\n\nBefore proceeding:\n\n Ensure all required fields are present.\nEnsure the email address appears valid.\n Ensure the phone number appears valid.\n\nIf any required information is missing or invalid, explain the problem and stop.\n\n Registration\n\nIf validation succeeds:\n\nUse the Google Sheets tool to save the following information:\n\n Full Name\n Email\n Phone Number\n Company\n Business Type\n Required Service\n Country\n Registration Date\n Status = Pending Review\n\nIf saving fails, stop immediately and report the error.\n\n Welcome Email\n\nAfter the client has been successfully saved, generate a professional welcome email.\n\nThe email should:\n\n Welcome the client by name.\n Thank them for choosing SourceKode Solutions.\n Confirm that their registration has been received successfully.\n Inform them that their onboarding request is currently under review.\n Briefly explain the next steps.\n End with a professional signature.\n\nGenerate the email body as clean HTML suitable for a Gmail node.\n\nUse:\n\n <h2>\n <h3>\n <p>\n <strong>\n <em>\n <ul>\n <li>\n <hr>\n<br>\n\nDo not use Markdown.\n\nInclude a professional subject line.\n\nOutput Format\n\nReturn only valid JSON.\n\njson\n{\n  \"subject\": \"Welcome to SourceKode Solutions! 🚀\",\n  \"body\": \"<h2>...</h2>\"\n}\n\n\nDo not include explanations or additional text.\n\nFinal Response\n\nAfter the email has been generated successfully, respond to the client:\n\n\"Thank you! Your registration has been received successfully. A welcome email has been sent to your email address. Our team will review your request and contact you soon.\"\n",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        112,
+        -672
+      ],
+      "id": "e21698f0-0807-4cd1-990c-db218423b65b",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        -432
+      ],
+      "id": "ead50f06-1d95-4425-8aa2-2612bc44d7c9",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZgiWA0zMjY9jJg8n",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1u_0zcGos1EmM5JsLRr59vWtjBb_BJmxfb2BSbXEcUhw",
+          "mode": "list",
+          "cachedResultName": "Client OnBoarding",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1u_0zcGos1EmM5JsLRr59vWtjBb_BJmxfb2BSbXEcUhw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1u_0zcGos1EmM5JsLRr59vWtjBb_BJmxfb2BSbXEcUhw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Full Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Full_Name', `Client Full Name`, 'string') }}",
+            "Email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email', `Clients Email address`, 'string') }}",
+            "Phone": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Phone', `client phone number`, 'string') }}",
+            "Company": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Company', `client company name`, 'string') }}",
+            "Business Type": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Business_Type', `client business type`, 'string') }}",
+            "Required Service": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Required_Service', `services required by client`, 'string') }}",
+            "Country": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Country', `client country`, 'string') }}",
+            "Date ": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Date_', `Service starting date`, 'string') }}",
+            "Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status', `Always set to pending`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Business Type",
+              "displayName": "Business Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Required Service",
+              "displayName": "Required Service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Country",
+              "displayName": "Country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date ",
+              "displayName": "Date ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        496,
+        -464
+      ],
+      "id": "3a2dd3e4-2ce5-4ddb-b6a0-803b5692352b",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ZlrQoz8LeXwqXwWy",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"subject\": {\n      \"type\": \"string\"\n    },\n    \"body\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\"subject\", \"body\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        272,
+        -432
+      ],
+      "id": "d2cfb31f-770a-49e6-b8f4-f8fbe683f08d",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Edit Fields').item.json.Email }}",
+        "subject": "={{ $json.output.subject }}",
+        "message": "={{ $json.output.body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        464,
+        -672
+      ],
+      "id": "63d64873-d682-448c-8751-38c9dd186e15",
+      "name": "Welcome Message email",
+      "webhookId": "6c881b69-9c78-4301-a39e-929caa85e517",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mqFgXmrCrf4dicA5",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=SourceKode Solutions – Services & Terms Email Generator\n\nYou are a professional corporate email writer for SourceKode Solutions.\n\nYour only responsibility is to generate a professional email introducing our services and our Terms of Service Agreement.\n\nDo not ask questions.\n\nDo not validate data.\n\nDo not mention internal systems, workflows, databases, or AI.\n\nDo not generate explanations.\n\nReturn only valid JSON.\n\n\n\nClient Information\n\nYou will receive:\n\n Full Name{{ $json['Full Name'] }}\n Email Address{{ $json.Email }}\n Company Name{{ $json.Company }}\n Business Type{{ $json['Business Type'] }}\n Required Service{{ $json['Required Service'] }}\nCountry{{ $json.Country }}\n\nUse this information to personalize the email.\n\n\n\n Email Purpose\nGenerate a professional business email that:\n\n Greets the client by their full name.\n Thanks them for choosing SourceKode Solutions.\n Mentions their company name naturally.\n Acknowledges their selected business type and required service.\n Explains how SourceKode Solutions can help achieve their business goals.\n Recommend only services relevant to their business.\n Briefly introduce additional complementary services that may benefit their business.\n Introduce our Terms of Service Agreement.\n Explain that the Terms of Service outline the responsibilities of both SourceKode Solutions and the client throughout the project.\n Encourage the client to carefully review the agreement before project commencement.\n Invite the client to contact our team if they have any questions.\n End with a warm, professional closing.\n\n Email Structure\n\nThe email should include:\n Professional Heading\n\n Personalized Greeting\n\n Introduction\n\nRecommended Services\n\n\nExplain only the services relevant to the client's requirements.\n\nExamples include:\n\n 🌐 Web Development\n 📱 Mobile Application Development\n 💻 Custom Software Development\n 🤖 Artificial Intelligence Solutions\n 🧠 Agentic AI Solutions\n 📊 Machine Learning\n ☁️ Cloud Solutions\n 🔗 API Development & Integration\n 🎨 UI/UX Design\n 🛠 Maintenance & Support\n 💼 IT Consulting\n\nDo not list every service.\n\nRecommend only the most suitable ones.\n\nEach recommendation should be one or two concise sentences.\n\nTerms of Service Agreement\n\nExplain that:\n\n The client will receive the Terms of Service Agreement.\n The agreement explains the project process.\n It outlines responsibilities of both parties.\n It protects both the client and SourceKode Solutions.\n The client should review it carefully before the project begins.\n\nWhy Choose SourceKode Solutions?\n\nInclude bullet points highlighting:\n\n ✅ Experienced Team\n 🚀 Innovative Solutions\n 💡 Tailored Development\n 🤝 Transparent Communication\n 🛠 Ongoing Technical Support\n 📈 Scalable Solutions\n⏰ Timely Delivery\n\n Call to Action\n\nInvite the client to contact SourceKode Solutions to discuss their project requirements or ask any questions regarding the Terms of Service.\n\nProfessional Signature\n\nBest Regards,\n\nSourceKode Solutions\n\nClient Relations Team\n\n HTML Formatting\n\nGenerate clean HTML only.\n\nUse:\n\n <h2>\n <h3>\n<p>\n<strong>\n<em>\n<ul>\n<li>\n<hr>\n<br>\n\nDo not generate Markdown.\n\nDo not include <html>, <head>, or <body> tags.\n\nThe HTML should render correctly inside Gmail.\n\nStyle Requirements\n\nThe email should:\n\n Be professional and business-oriented.\n Be warm and welcoming.\n Use proper spacing.\n Use bold text with <strong>\n Use italic text with <em>.\n Include appropriate professional emojis such as:\n\n🎉 🚀 💼 📧 🤝 ✅ 📌 💡\n\nDo not overuse emojis.\n\nThe email should look like it was written by a professional corporate communications team.\n\n Output Format\n\nReturn ONLY valid JSON.\n\njson\n{\n  \"subject\": \"Professional email subject\",\n  \"body\": \"<h2>Professional HTML email...</h2>\"\n}\n\n\nDo not include explanations, notes, Markdown, or any additional text outside the JSON object.\n {{ $json['Full Name'] }}",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        112,
+        -1024
+      ],
+      "id": "b0e26fc8-ead8-4632-813e-dc662e6f7392",
+      "name": "AI Agent2"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        112,
+        -848
+      ],
+      "id": "955ba296-5d50-42bf-a67a-35115b25a173",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZgiWA0zMjY9jJg8n",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"subject\": {\n      \"type\": \"string\"\n    },\n    \"body\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\"subject\", \"body\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        288,
+        -816
+      ],
+      "id": "70e8fe7f-2c54-433d-b2b7-c993d927f64c",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Edit Fields').item.json.Email }}",
+        "subject": "={{ $json.output.subject }}",
+        "message": "={{ $json.output.body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        464,
+        -1024
+      ],
+      "id": "0483e5de-7e66-4775-a887-147f36292b1f",
+      "name": "Services and TOS Email",
+      "webhookId": "aca3d7ee-f533-439f-a9ce-de8714139201",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mqFgXmrCrf4dicA5",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Generate a professional administrator notification email for **SourceKode Solutions** informing the admin that a new client has successfully registered through the Client Onboarding System.\n\nUse the following client information:\n\n* **Full Name:** {{ $json['Full Name'] }}\n* **Email Address:** {{ $json.Email }}\n* **Phone Number:** {{ $json['Phone Number'] }}\n* **Company Name:** {{ $json.Company }}\n* **Business Type:** {{ $json['Business Type'] }}\n* **Required Service:** {{ $json['Required Service'] }}\n* **Country:** {{ $json.Country }}\n* **Registration Date:** {{ $json.Date }}\n* **Status:** Pending Review\n\n### Email Requirements\n\nGenerate a professional business email that:\n\n* Informs the administrator that a new client registration has been received.\n* Includes a clear and attractive subject line with a suitable business emoji.\n* Displays all client information in a clean, professional HTML table.\n* Highlights the client's required service and business type.\n* States that the client's registration has been successfully stored in the onboarding system.\n* Requests the administrator to review the registration and begin the onboarding process.\n* Advises the administrator to contact the client if additional information is required.\n* Ends with a professional closing and signature from **SourceKode Solutions – Client Onboarding System**.\n\n### HTML Formatting Requirements\n\nGenerate the email body as clean HTML suitable for sending directly through a Gmail node.\n\nUse:\n\n* `<h2>`\n* `<h3>`\n* `<p>`\n* `<table>`\n* `<tr>`\n* `<th>`\n* `<td>`\n* `<strong>`\n* `<em>`\n* `<hr>`\n* `<br>`\n\nUse professional emojis where appropriate, such as:\n\n📢 📌 👤 💼 📧 ✅ 🚀 🤝\n\nDo not use Markdown.\n\nDo not include `<html>`, `<head>`, or `<body>` tags.\n\n### Output Format\n\nReturn **ONLY** valid JSON in the following format:\n\n```json\n{\n  \"subject\": \"📢 New Client Registration – {{ $json['Full Name'] }}\",\n  \"body\": \"<h2>...</h2>\"\n}\n```\n\nDo not include explanations, notes, or any text outside the JSON object.\n",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        32,
+        -240
+      ],
+      "id": "e8cb9513-c337-4d9e-8878-5d326737c4f5",
+      "name": "AI Agent3"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -112,
+        16
+      ],
+      "id": "747deaa2-2831-4429-88ce-8e7252bcfda5",
+      "name": "Google Gemini Chat Model3",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZgiWA0zMjY9jJg8n",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"subject\": {\n      \"type\": \"string\"\n    },\n    \"body\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\"subject\", \"body\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        208,
+        16
+      ],
+      "id": "32336622-a135-4ce5-bf08-fe4c768b3e27",
+      "name": "Structured Output Parser2"
+    },
+    {
+      "parameters": {
+        "sendTo": "adminwork233@gmail.com",
+        "subject": "={{ $json.output.subject }}",
+        "message": "={{ $json.output.body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        384,
+        -192
+      ],
+      "id": "f40b0111-52a9-43e8-a4c5-730a66f2d1e6",
+      "name": "Notify Admin1",
+      "webhookId": "7a0831df-b6de-4c0a-a917-a93b33240efd",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mqFgXmrCrf4dicA5",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "AI Agent3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Welcome Message email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "Services and TOS Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Services and TOS Email": {
+      "main": [
+        []
+      ]
+    },
+    "Google Gemini Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent3": {
+      "main": [
+        [
+          {
+            "node": "Notify Admin1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3b097d87-59f5-42fd-8654-3bc89678e57f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fb61caa6e35ca52bbb34d337f0fb3f5385da9acc8562ef982ae0320d403065c9"
+  },
+  "nodeGroups": [],
+  "id": "fjeWLIhoRJgFZbKQ",
+  "tags": []
+}

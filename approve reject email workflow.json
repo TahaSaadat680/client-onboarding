@@ -1,0 +1,146 @@
+{
+  "name": "approve reject email workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "client-approval",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "95372824-85a3-4d9d-ab92-c0c810742e24",
+      "name": "Webhook",
+      "webhookId": "31b5a8f6-53ad-49a7-974b-fde12cb61e80"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "35faa7df-5fb6-41a8-8f1b-6c8367547f3a",
+              "leftValue": "={{ $json.body.status }}",
+              "rightValue": "Approved",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "52a12e85-119b-4ac9-9c0a-04f1f8f546bc",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.body.email }}",
+        "subject": "={{ \"🎉 Congratulations \" + $json.body.fullName + \"! Your Registration Has Been Approved\" }}",
+        "message": "=<h2>🎉 Congratulations!</h2>  <p>Dear <strong>{{ $json.fullName }}</strong>,</p>  <p>We are delighted to inform you that your registration with <strong>SourceKode Solutions</strong> has been <strong>approved</strong>. ✅</p>  <p>Our team has carefully reviewed your application, and we are excited to move forward with you.</p>  <hr>  <h3>🚀 What Happens Next?</h3>  <ul> <li>📞 A member of our team will contact you shortly.</li> <li>📋 We will discuss your project requirements in detail.</li> <li>💼 Your onboarding process will officially begin.</li> <li>🤝 We look forward to building a successful partnership.</li> </ul>  <p>If you have any questions before our meeting, simply reply to this email.</p>  <p><strong>Welcome to SourceKode Solutions!</strong> 🎉</p>  <br>  <p> Best Regards,<br> <strong>SourceKode Solutions</strong><br> <em>Client Success Team</em> </p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        -96
+      ],
+      "id": "cb30bea5-4fc1-471a-b50b-2ddac5a0faca",
+      "name": "Approve email",
+      "webhookId": "34650c09-8428-42d9-92ad-8b7e18f827fe",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mqFgXmrCrf4dicA5",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.body.email }}",
+        "subject": "Update Regarding Your Registration",
+        "message": "=<h2>📌 Registration Update</h2>  <p>Dear <strong>{{ $json.fullName }}</strong>,</p>  <p>Thank you for your interest in <strong>SourceKode Solutions</strong>.</p>  <p>After carefully reviewing your registration, we regret to inform you that we are unable to approve your onboarding request at this time.</p>  <hr>  <h3>ℹ️ Why?</h3>  <p>This decision may be due to incomplete information, project availability, or other internal review considerations.</p>  <p>This does <strong>not</strong> prevent you from submitting another application in the future.</p>  <p>If you would like more information, please reply to this email and our team will be happy to assist you.</p>  <br>  <p>We sincerely appreciate your interest in working with SourceKode Solutions and wish you continued success.</p>  <br>  <p> Best Regards,<br> <strong>SourceKode Solutions</strong><br> <em>Client Relations Team</em> </p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        96
+      ],
+      "id": "eb049626-6f9d-45d0-b3b3-e2fb48adb00f",
+      "name": "Send a message",
+      "webhookId": "8479259e-af9d-4add-bf31-a31f617ccaac",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mqFgXmrCrf4dicA5",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Approve email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "031b0857-0eb3-4468-89b5-c10bbff278eb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fb61caa6e35ca52bbb34d337f0fb3f5385da9acc8562ef982ae0320d403065c9"
+  },
+  "nodeGroups": [],
+  "id": "vwABADjdUFUfEnme",
+  "tags": []
+}
